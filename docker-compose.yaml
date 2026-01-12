@@ -1,0 +1,41 @@
+  GNU nano 7.2                                                     docker-compose.yaml                                                              
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - ./mysql_data:/var/lib/mysql
+    networks:
+      - internal_net
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_ABSOLUTE_URI: ${PMA_ABSOLUTE_URI}
+      UPLOAD_LIMIT: 256M
+      PHP_MAX_EXECUTION_TIME: 600
+      PHP_MAX_INPUT_TIME: 600
+      TZ: America/Havana
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - mysql
+    networks:
+      - internal_net
+
+volumes:
+  mysql_data:
+
+networks:
+  internal_net:
+    external: true
